@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文件上传测试</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f6f7f9;
+      color: #1f2937;
+    }
+    body {
+      margin: 0;
+      padding: 28px;
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+    section {
+      background: #fff;
+      border: 1px solid #d9dee7;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    h1 {
+      font-size: 24px;
+      margin: 0 0 4px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #4b5563;
+      margin: 12px 0 6px;
+    }
+    input, textarea, select, button {
+      box-sizing: border-box;
+      font: inherit;
+    }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 9px 10px;
+      background: #fff;
+    }
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 14px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #475569;
+    }
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .row > * {
+      flex: 1 1 180px;
+    }
+    .actions {
+      margin-top: 14px;
+    }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #111827;
+      color: #d1d5db;
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 170px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    a {
+      color: #2563eb;
+    }
+    @media (max-width: 760px) {
+      body {
+        padding: 14px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>文件上传测试</h1>
+    <div class="row">
+      <div>
+        <label for="baseUrl">接口地址</label>
+        <input id="baseUrl" value="">
+      </div>
+      <div>
+        <label for="username">开发 token 用户名</label>
+        <input id="username" value="admin">
+      </div>
+      <div class="actions">
+        <button type="button" id="issueTokenBtn" class="secondary">获取开发 token</button>
+      </div>
+    </div>
+    <label for="token">Authorization Token</label>
+    <input id="token" placeholder="Bearer eyJ... 或 eyJ...">
+  </section>
+
+  <div class="grid">
+    <section>
+      <h2>若依默认接口上传</h2>
+      <label for="fileBusinessDir">业务目录</label>
+      <input id="fileBusinessDir" value="avatar">
+      <label for="fileInput">选择文件</label>
+      <input id="fileInput" type="file">
+      <div class="actions">
+        <button type="button" id="uploadFileBtn">上传 file</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Base64 上传</h2>
+      <label for="exampleSelect">示例格式</label>
+      <select id="exampleSelect"></select>
+      <div class="row">
+        <div>
+          <label for="base64BusinessDir">业务目录</label>
+          <input id="base64BusinessDir" value="test">
+        </div>
+        <div>
+          <label for="base64FileName">文件名</label>
+          <input id="base64FileName">
+        </div>
+      </div>
+      <label for="base64ContentType">Content-Type</label>
+      <input id="base64ContentType">
+      <label for="base64Text">Base64</label>
+      <textarea id="base64Text"></textarea>
+      <div class="actions">
+        <button type="button" id="uploadBase64Btn">上传 base64</button>
+      </div>
+    </section>
+  </div>
+
+  <section>
+    <h2>结果</h2>
+    <pre id="result">等待上传...</pre>
+  </section>
+</main>
+
+<script>
+  const examples = [
+    {
+      name: 'TXT',
+      fileName: 'hello.txt',
+      contentType: 'text/plain',
+      base64: 'SGVsbG8sIEVPUyE='
+    },
+    {
+      name: 'JSON',
+      fileName: 'sample.json',
+      contentType: 'application/json',
+      base64: 'eyJtZXNzYWdlIjoiSGVsbG8gRU9TIiwib2siOnRydWV9'
+    },
+    {
+      name: 'SVG',
+      fileName: 'sample.svg',
+      contentType: 'image/svg+xml',
+      base64: 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iOTAiPjxyZWN0IHdpZHRoPSIxNjAiIGhlaWdodD0iOTAiIGZpbGw9IiMyNTYzZWIiLz48dGV4dCB4PSIyNCIgeT0iNTIiIGZpbGw9IndoaXRlIiBmb250LXNpemU9IjIwIiBmb250LWZhbWlseT0iQXJpYWwiPkVPUzwvdGV4dD48L3N2Zz4='
+    },
+    {
+      name: 'PNG 1x1',
+      fileName: 'pixel.png',
+      contentType: 'image/png',
+      base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII='
+    },
+    {
+      name: 'PDF',
+      fileName: 'sample.pdf',
+      contentType: 'application/pdf',
+      base64: 'JVBERi0xLjQKMSAwIG9iajw8Pj5lbmRvYmoKMiAwIG9iajw8L0xlbmd0aCA0ND4+c3RyZWFtCkJUCi9GMSAxOCBUZgo3MiA3MjAgVGQKKEhlbGxvIEVPUykgVGoKRVQKZW5kc3RyZWFtCmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCA0IDAgUi9NZWRpYUJveFswIDAgNTk1IDg0Ml0vQ29udGVudHMgMiAwIFIvUmVzb3VyY2VzPDwvRm9udDw8L0YxPDwvVHlwZS9Gb250L1N1YnR5cGUvVHlwZTEvQmFzZUZvbnQvSGVsdmV0aWNhPj4+Pj4+Pj5lbmRvYmoKNCAwIG9iajw8L1R5cGUvUGFnZXMvS2lkc1szIDAgUl0vQ291bnQgMT4+ZW5kb2JqCjUgMCBvYmo8PC9UeXBlL0NhdGFsb2cvUGFnZXMgNCAwIFI+PmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDAyOCAwMDAwMCBuIAowMDAwMDAwMTIxIDAwMDAwIG4gCjAwMDAwMDAyNzEgMDAwMDAgbiAKMDAwMDAwMDMyOSAwMDAwMCBuIAp0cmFpbGVyPDwvUm9vdCA1IDAgUi9TaXplIDY+PgpzdGFydHhyZWYKMzc4CiUlRU9G'
+    }
+  ];
+
+  const baseUrlInput = document.getElementById('baseUrl');
+  const tokenInput = document.getElementById('token');
+  const result = document.getElementById('result');
+  const exampleSelect = document.getElementById('exampleSelect');
+  const base64FileName = document.getElementById('base64FileName');
+  const base64ContentType = document.getElementById('base64ContentType');
+  const base64Text = document.getElementById('base64Text');
+
+  baseUrlInput.value = 'http://localhost:8080';
+  const params = new URLSearchParams(window.location.search);
+  tokenInput.value = params.get('token') || localStorage.getItem('fileUploadToken') || localStorage.getItem('eosUploadToken') || '';
+
+  examples.forEach((item, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = item.name;
+    exampleSelect.appendChild(option);
+  });
+
+  function loadExample() {
+    const item = examples[Number(exampleSelect.value || 0)];
+    base64FileName.value = item.fileName;
+    base64ContentType.value = item.contentType;
+    base64Text.value = item.base64;
+  }
+
+  function authHeaders() {
+    let token = tokenInput.value.trim();
+    if (!token) {
+      return {};
+    }
+    if (!/^Bearer\s+/i.test(token)) {
+      token = 'Bearer ' + token;
+    }
+    localStorage.setItem('fileUploadToken', token);
+    return { Authorization: token };
+  }
+
+  function endpoint(path) {
+    return baseUrlInput.value.replace(/\/+$/, '') + path;
+  }
+
+  function show(value) {
+    result.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+    const url = value && (value.url || (value.data && value.data.url));
+    if (url) {
+      result.innerHTML = JSON.stringify(value, null, 2).replace(url, `<a href="${url}" target="_blank" rel="noreferrer">${url}</a>`);
+    }
+  }
+
+  async function parseResponse(response) {
+    const text = await response.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      return text;
+    }
+  }
+
+  document.getElementById('issueTokenBtn').addEventListener('click', async () => {
+    try {
+      const username = encodeURIComponent(document.getElementById('username').value || 'admin');
+      const response = await fetch(endpoint(`/swagger/dev/issue-token?username=${username}`));
+      const text = await response.text();
+      if (!response.ok) {
+        show(text);
+        return;
+      }
+      tokenInput.value = text.trim();
+      localStorage.setItem('fileUploadToken', tokenInput.value);
+      show('token 已写入页面');
+    } catch (error) {
+      show(error.message);
+    }
+  });
+
+  document.getElementById('uploadFileBtn').addEventListener('click', async () => {
+    const file = document.getElementById('fileInput').files[0];
+    if (!file) {
+      show('请选择文件');
+      return;
+    }
+    const form = new FormData();
+    form.append('file', file);
+    form.append('businessDir', document.getElementById('fileBusinessDir').value || 'test');
+    const response = await fetch(endpoint('/common/upload'), {
+      method: 'POST',
+      headers: authHeaders(),
+      body: form
+    });
+    show(await parseResponse(response));
+  });
+
+  document.getElementById('uploadBase64Btn').addEventListener('click', async () => {
+    const payload = {
+      base64: base64Text.value.trim(),
+      fileName: base64FileName.value.trim(),
+      contentType: base64ContentType.value.trim(),
+      businessDir: document.getElementById('base64BusinessDir').value || 'test'
+    };
+    const response = await fetch(endpoint('/common/upload/base64'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify(payload)
+    });
+    show(await parseResponse(response));
+  });
+
+  exampleSelect.addEventListener('change', loadExample);
+  loadExample();
+</script>
+</body>
+</html>

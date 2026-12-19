@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+
+<html>
+
+
+
+<head>
+
+  <meta charset="utf-8">
+
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+
+  <meta name="renderer" content="webkit">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+  <link rel="icon" href="/favicon.ico">
+
+  <title>%VITE_APP_TITLE%</title>
+
+  <!--[if lt IE 11]><script>window.location.href='/html/ie.html';</script><![endif]-->
+
+  <style>
+
+    html,
+
+    body,
+
+    #app {
+
+      height: 100%;
+
+      margin: 0px;
+
+      padding: 0px;
+
+    }
+
+
+
+    .chromeframe {
+
+      margin: 0.2em 0;
+
+      background: #ccc;
+
+      color: #000;
+
+      padding: 0.2em 0;
+
+    }
+
+
+
+    #loader-wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 999999;
+      transition: opacity 0.55s ease-out;
+    }
+
+
+
+    #loader {
+      display: block;
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 160px;
+      height: 160px;
+      margin: -80px 0 0 -80px;
+      z-index: 1001;
+    }
+
+    #loader .ai-loader {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    #loader .ai-loader svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    #loader .ai-loader::before {
+      content: '';
+      position: absolute;
+      inset: -20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(103, 232, 249, 0.08) 45%, transparent 72%);
+      animation: ai-glow 2.4s ease-in-out infinite;
+    }
+
+    #loader .ai-loader::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      animation: halo-pulse 2s ease-in-out infinite;
+    }
+
+    #loader .ring-track {
+      stroke: rgba(255, 255, 255, 0.1);
+    }
+
+    #loader .ring-track-dashed {
+      stroke: rgba(255, 255, 255, 0.06);
+      stroke-dasharray: 4 8;
+      transform-origin: 50px 50px;
+      animation: ring-spin 12s linear infinite;
+    }
+
+    #loader .ring-spin {
+      stroke: url(#ringGrad);
+      stroke-width: 5;
+      stroke-dasharray: 110 174;
+      transform-origin: 50px 50px;
+      animation: ring-spin 1.1s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.55)) drop-shadow(0 0 16px rgba(103, 232, 249, 0.35));
+    }
+
+    #loader .ring-spin-secondary {
+      stroke: url(#ringGradSoft);
+      stroke-width: 3;
+      stroke-dasharray: 48 234;
+      transform-origin: 50px 50px;
+      animation: ring-spin-reverse 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      opacity: 0.85;
+    }
+
+    #loader .ring-inner {
+      stroke: rgba(255, 255, 255, 0.35);
+      stroke-width: 2.5;
+      stroke-dasharray: 42 146;
+      transform-origin: 50px 50px;
+      animation: ring-spin-reverse 1.8s linear infinite;
+    }
+
+    #loader .ring-inner-soft {
+      stroke: rgba(196, 181, 253, 0.45);
+      stroke-width: 2;
+      stroke-dasharray: 18 170;
+      transform-origin: 50px 50px;
+      animation: ring-spin 2.2s linear infinite;
+    }
+
+    #loader .core {
+      fill: url(#coreGrad);
+      transform-origin: 50px 50px;
+      animation: core-pulse 1.6s ease-in-out infinite;
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+    }
+
+    #loader .core-ring {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.25);
+      stroke-width: 1.5;
+      transform-origin: 50px 50px;
+      animation: core-pulse 1.6s ease-in-out infinite;
+    }
+
+    #loader .orbit-dot {
+      transform-origin: 50px 50px;
+    }
+
+    #loader .orbit-dot-1 {
+      animation: orbit-spin 2.4s linear infinite;
+    }
+
+    #loader .orbit-dot-2 {
+      animation: orbit-spin 3.2s linear infinite reverse;
+    }
+
+    #loader .orbit-dot-3 {
+      animation: orbit-spin 4s linear infinite;
+    }
+
+    #loader .orbit-dot-4 {
+      animation: orbit-spin 5s linear infinite reverse;
+    }
+
+    #loader .spark {
+      transform-origin: 50px 50px;
+      opacity: 0.9;
+    }
+
+    #loader .spark-1 {
+      animation: orbit-spin 3.6s linear infinite;
+    }
+
+    #loader .spark-2 {
+      animation: orbit-spin 4.8s linear infinite reverse;
+    }
+
+    @keyframes ring-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes ring-spin-reverse {
+      to { transform: rotate(-360deg); }
+    }
+
+    @keyframes core-pulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.3); opacity: 1; }
+    }
+
+    @keyframes orbit-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes ai-glow {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    @keyframes halo-pulse {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.03); }
+    }
+
+
+
+    #loader-wrapper .loader-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      overflow: hidden;
+      background-color: #5427e4;
+      background:
+        radial-gradient(ellipse 72% 58% at 50% 44%, rgba(160, 110, 255, 0.28) 0%, transparent 68%),
+        radial-gradient(ellipse 48% 38% at 16% 12%, rgba(255, 255, 255, 0.07) 0%, transparent 72%),
+        radial-gradient(ellipse 44% 36% at 84% 82%, rgba(95, 37, 246, 0.2) 0%, transparent 70%),
+        radial-gradient(ellipse 38% 32% at 78% 18%, rgba(120, 70, 255, 0.11) 0%, transparent 66%),
+        radial-gradient(ellipse 40% 34% at 20% 78%, rgba(95, 37, 246, 0.13) 0%, transparent 68%),
+        linear-gradient(162deg, #4e22d8 0%, #5526e6 24%, #5f25f6 52%, #5725ea 76%, #5023de 100%);
+      box-shadow: inset 0 0 140px rgba(255, 255, 255, 0.04);
+    }
+
+    #loader-wrapper .loader-bg::before {
+      content: '';
+      position: absolute;
+      inset: -30%;
+      background:
+        radial-gradient(ellipse 55% 42% at 38% 58%, rgba(255, 255, 255, 0.07) 0%, transparent 72%),
+        radial-gradient(ellipse 50% 40% at 68% 32%, rgba(140, 90, 255, 0.1) 0%, transparent 70%),
+        linear-gradient(125deg, transparent 38%, rgba(255, 255, 255, 0.035) 50%, transparent 62%);
+      animation: bg-drift 20s ease-in-out infinite alternate;
+    }
+
+    #loader-wrapper .loader-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(168deg, rgba(255, 255, 255, 0.06) 0%, transparent 38%),
+        radial-gradient(ellipse at center, transparent 58%, rgba(62, 24, 180, 0.1) 100%),
+        linear-gradient(0deg, rgba(80, 35, 220, 0.07) 0%, transparent 26%);
+      pointer-events: none;
+    }
+
+    #loader-wrapper .loader-bg .bg-noise {
+      position: absolute;
+      inset: 0;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    @keyframes bg-drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.82; }
+      100% { transform: translate3d(1.5%, 1%, 0) scale(1.04); opacity: 1; }
+    }
+
+    #loader-wrapper .loader-section {
+      position: fixed;
+      top: 0;
+      width: 51%;
+      height: 100%;
+      background: transparent;
+      z-index: 1000;
+      transform: translateX(0);
+    }
+
+
+
+    #loader-wrapper .loader-section.section-left {
+
+      left: 0;
+
+    }
+
+
+
+    #loader-wrapper .loader-section.section-right {
+      right: 0;
+    }
+
+    #loader-wrapper .stars-field {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    #loader-wrapper .shooting-star {
+      position: absolute;
+      height: var(--tail-height, 2px);
+      border-radius: 100px;
+      /* 头部在左（运动方向），拖尾向右渐隐（与运动方向相反） */
+      background: linear-gradient(90deg,
+        rgba(255, 255, 255, var(--tail-bright, 0.95)) 0%,
+        rgba(255, 255, 255, calc(var(--tail-bright, 0.95) * 0.35)) 18%,
+        rgba(255, 255, 255, 0) 100%);
+      transform: rotate(-135deg);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    #loader-wrapper .shooting-star::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: var(--head-size, 3px);
+      height: var(--head-size, 3px);
+      margin-top: calc(var(--head-size, 3px) / -2);
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow:
+        0 0 calc(6px * var(--glow-scale, 1)) rgba(255, 255, 255, 0.85),
+        0 0 calc(14px * var(--glow-scale, 1)) rgba(103, 232, 249, 0.4);
+    }
+
+    #loader-wrapper .shooting-star.cyan {
+      background: linear-gradient(90deg,
+        rgba(196, 241, 255, var(--tail-bright, 0.95)) 0%,
+        rgba(103, 232, 249, calc(var(--tail-bright, 0.95) * 0.4)) 18%,
+        rgba(103, 232, 249, 0) 100%);
+    }
+
+    #loader-wrapper .shooting-star.cyan::before {
+      background: #c4f1ff;
+      box-shadow:
+        0 0 calc(6px * var(--glow-scale, 1)) rgba(103, 232, 249, 0.9),
+        0 0 calc(12px * var(--glow-scale, 1)) rgba(196, 181, 253, 0.45);
+    }
+
+    /* 远近层次：近大亮、远小淡 */
+    #loader-wrapper .shooting-star.depth-near {
+      --head-size: 5px;
+      --tail-height: 3px;
+      --tail-bright: 1;
+      --glow-scale: 1.3;
+      --peak-opacity: 0.95;
+      z-index: 3;
+    }
+
+    #loader-wrapper .shooting-star.depth-mid {
+      --head-size: 3px;
+      --tail-height: 2px;
+      --tail-bright: 0.75;
+      --glow-scale: 1;
+      --peak-opacity: 0.62;
+      z-index: 2;
+    }
+
+    #loader-wrapper .shooting-star.depth-far {
+      --head-size: 2px;
+      --tail-height: 1px;
+      --tail-bright: 0.45;
+      --glow-scale: 0.7;
+      --peak-opacity: 0.32;
+      z-index: 1;
+      filter: blur(0.4px);
+    }
+
+    #loader-wrapper .star-1 {
+      top: 6%;
+      left: 8%;
+      width: 72px;
+      animation: star-fly 3.2s linear infinite;
+      animation-delay: 0s;
+    }
+
+    #loader-wrapper .star-2 {
+      top: 18%;
+      left: -4%;
+      width: 168px;
+      animation: star-fly 4.4s linear infinite;
+      animation-delay: 1.1s;
+    }
+
+    #loader-wrapper .star-3 {
+      top: 32%;
+      left: 14%;
+      width: 48px;
+      animation: star-fly 3.8s linear infinite;
+      animation-delay: 2.4s;
+    }
+
+    #loader-wrapper .star-4 {
+      top: -6%;
+      left: 28%;
+      width: 132px;
+      animation: star-fly 5.1s linear infinite;
+      animation-delay: 0.7s;
+    }
+
+    #loader-wrapper .star-5 {
+      top: 12%;
+      left: 36%;
+      width: 86px;
+      animation: star-fly 2.9s linear infinite;
+      animation-delay: 3.1s;
+    }
+
+    #loader-wrapper .star-6 {
+      top: 44%;
+      left: 2%;
+      width: 196px;
+      animation: star-fly 4.9s linear infinite;
+      animation-delay: 1.8s;
+    }
+
+    #loader-wrapper .star-7 {
+      top: 8%;
+      left: 52%;
+      width: 104px;
+      animation: star-fly 3.6s linear infinite;
+      animation-delay: 4.2s;
+    }
+
+    #loader-wrapper .star-8 {
+      top: 24%;
+      left: 62%;
+      width: 56px;
+      animation: star-fly 4.2s linear infinite;
+      animation-delay: 2.9s;
+    }
+
+    #loader-wrapper .star-9 {
+      top: -4%;
+      left: 72%;
+      width: 148px;
+      animation: star-fly 5.6s linear infinite;
+      animation-delay: 5.1s;
+    }
+
+    #loader-wrapper .star-10 {
+      top: 38%;
+      left: 48%;
+      width: 92px;
+      animation: star-fly 3.1s linear infinite;
+      animation-delay: 0.4s;
+    }
+
+    @keyframes star-fly {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(-135deg);
+        opacity: 0;
+      }
+      6% {
+        opacity: var(--peak-opacity, 0.7);
+      }
+      82% {
+        opacity: calc(var(--peak-opacity, 0.7) * 0.85);
+      }
+      100% {
+        transform: translate3d(120vw, 120vh, 0) rotate(-135deg);
+        opacity: 0;
+      }
+    }
+
+
+
+    .loaded #loader-wrapper {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.55s ease-out, visibility 0s 0.55s;
+    }
+
+
+
+    .no-js #loader-wrapper {
+
+      display: none;
+
+    }
+
+
+
+    .no-js h1 {
+
+      color: #222222;
+
+    }
+
+
+
+    #loader-wrapper .load_title {
+      font-family: 'Open Sans', sans-serif;
+      color: #FFF;
+      font-size: 19px;
+      width: 100%;
+      text-align: center;
+      z-index: 1002;
+      position: fixed;
+      top: calc(50% + 108px);
+      left: 0;
+      line-height: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    #loader-wrapper .load_title .char {
+      display: inline-block;
+      min-width: 1em;
+      animation: char-bounce 2.1s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    #loader-wrapper .load_title .char:nth-child(1) { animation-delay: 0s; }
+    #loader-wrapper .load_title .char:nth-child(2) { animation-delay: 0.12s; }
+    #loader-wrapper .load_title .char:nth-child(3) { animation-delay: 0.24s; }
+    #loader-wrapper .load_title .char:nth-child(4) { animation-delay: 0.36s; }
+    #loader-wrapper .load_title .char:nth-child(5) { animation-delay: 0.48s; }
+    #loader-wrapper .load_title .char:nth-child(6) { animation-delay: 0.6s; }
+    #loader-wrapper .load_title .char:nth-child(7) { animation-delay: 0.72s; }
+    #loader-wrapper .load_title .char:nth-child(8) { animation-delay: 0.84s; }
+    #loader-wrapper .load_title .char:nth-child(9) { animation-delay: 0.96s; }
+    #loader-wrapper .load_title .char:nth-child(10) { animation-delay: 1.08s; }
+    #loader-wrapper .load_title .char:nth-child(11) { animation-delay: 1.2s; }
+    #loader-wrapper .load_title .char:nth-child(12) { animation-delay: 1.32s; }
+    #loader-wrapper .load_title .char:nth-child(13) { animation-delay: 1.44s; }
+    #loader-wrapper .load_title .char:nth-child(14) { animation-delay: 1.56s; }
+
+    @keyframes char-bounce {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        opacity: 0.72;
+      }
+      12% {
+        transform: translateY(-12px) scale(1.12);
+        opacity: 1;
+        text-shadow: 0 6px 14px rgba(255, 255, 255, 0.35);
+      }
+      24% {
+        transform: translateY(0) scale(1);
+        opacity: 0.72;
+        text-shadow: none;
+      }
+    }
+
+    #loader-wrapper .load_title span.sub {
+      font-weight: normal;
+      font-style: italic;
+      font-size: 13px;
+      color: #FFF;
+      opacity: 0.5;
+    }
+
+  </style>
+
+</head>
+
+
+
+<body>
+
+  <div id="loader-wrapper">
+    <div class="loader-bg" aria-hidden="true"><span class="bg-noise"></span></div>
+    <div class="loader-section section-left"></div>
+    <div class="loader-section section-right"></div>
+
+    <div class="stars-field" aria-hidden="true">
+      <span class="shooting-star star-1 depth-mid"></span>
+      <span class="shooting-star star-2 cyan depth-near"></span>
+      <span class="shooting-star star-3 depth-far"></span>
+      <span class="shooting-star star-4 cyan depth-mid"></span>
+      <span class="shooting-star star-5 depth-far"></span>
+      <span class="shooting-star star-6 depth-near"></span>
+      <span class="shooting-star star-7 cyan depth-mid"></span>
+      <span class="shooting-star star-8 depth-far"></span>
+      <span class="shooting-star star-9 cyan depth-near"></span>
+      <span class="shooting-star star-10 depth-mid"></span>
+    </div>
+
+    <div id="loader">
+
+      <div class="ai-loader">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="35%" stop-color="#e9d5ff"/>
+              <stop offset="70%" stop-color="#67e8f9"/>
+              <stop offset="100%" stop-color="#ffffff"/>
+            </linearGradient>
+            <linearGradient id="ringGradSoft" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.2"/>
+              <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#67e8f9" stop-opacity="0.35"/>
+            </linearGradient>
+            <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#ddd6fe"/>
+            </radialGradient>
+          </defs>
+
+          <circle class="ring-track-dashed" cx="50" cy="50" r="46" stroke-width="1.5"/>
+          <circle class="ring-track" cx="50" cy="50" r="46" stroke-width="4"/>
+          <circle class="ring-spin" cx="50" cy="50" r="46" stroke-linecap="round"/>
+          <circle class="ring-spin-secondary" cx="50" cy="50" r="38" stroke-linecap="round"/>
+          <circle class="ring-inner-soft" cx="50" cy="50" r="30" stroke-linecap="round"/>
+          <circle class="ring-inner" cx="50" cy="50" r="22" stroke-linecap="round"/>
+          <circle class="core-ring" cx="50" cy="50" r="8"/>
+          <circle class="core" cx="50" cy="50" r="5.5"/>
+
+          <circle class="orbit-dot orbit-dot-1" cx="50" cy="4" r="3.2" fill="#67e8f9"/>
+          <circle class="orbit-dot orbit-dot-2" cx="50" cy="8" r="2.4" fill="#ffffff" opacity="0.9"/>
+          <circle class="orbit-dot orbit-dot-3" cx="50" cy="12" r="2" fill="#c4b5fd" opacity="0.85"/>
+          <circle class="orbit-dot orbit-dot-4" cx="50" cy="16" r="1.6" fill="#ffffff" opacity="0.65"/>
+
+          <circle class="spark spark-1" cx="86" cy="50" r="1.4" fill="#ffffff" opacity="0.75"/>
+          <circle class="spark spark-2" cx="14" cy="50" r="1.2" fill="#67e8f9" opacity="0.7"/>
+        </svg>
+      </div>
+
+    </div>
+
+    <div class="load_title" aria-label="正在加载系统资源，请耐心等待">
+      <span class="char">正</span>
+      <span class="char">在</span>
+      <span class="char">加</span>
+      <span class="char">载</span>
+      <span class="char">系</span>
+      <span class="char">统</span>
+      <span class="char">资</span>
+      <span class="char">源</span>
+      <span class="char">，</span>
+      <span class="char">请</span>
+      <span class="char">耐</span>
+      <span class="char">心</span>
+      <span class="char">等</span>
+      <span class="char">待</span>
+    </div>
+
+  </div>
+
+  <div id="app"></div>
+
+  <script type="module" src="/src/main.js"></script>
+
+</body>
+
+
+
+</html>
+

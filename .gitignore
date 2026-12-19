@@ -1,0 +1,21 @@
+# Local & secret configs
+application-local*.yml
+.env.local
+.env.*.local
+
+# Build outputs
+target/
+dist/
+node_modules/
+
+# Logs & runtime uploads
+logs/
+uploadPath/
+*.log
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

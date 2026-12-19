@@ -1,0 +1,38 @@
+db:
+  master:
+    name: 请填写数据库名
+    username: db_admin
+    password: ${DB_PASSWORD:}
+    ip: 100.64.14.200
+    port: 31180
+
+rds:
+  ip: localhost
+  port: 6379
+  database: 请填写Redis库索引
+  password: ${REDIS_PASSWORD:}
+
+# 文件存储系统配置。type 支持 ruoyi、eos，其他值会进入客户自定义处理预留方法。
+file-storage:
+  type: eos
+  # 若依本地文件系统访问域名。为空时使用当前请求域名
+  ruoyi-domain:
+
+# EOS 文件存储配置
+eos:
+  # EOS 对象 第一段目录。
+  profile-dir: ${spring.profiles.active}
+
+# Swagger配置
+swagger:
+  # 是否开启swagger
+  enabled: true
+  # 请求前缀
+  pathMapping: /prod-api
+  # 禁用免密 Swagger token（默认保持关闭；仅本地 dev profile 启用）
+  dev-token:
+    enabled: false
+
+spring:
+  flyway:
+    enabled: true

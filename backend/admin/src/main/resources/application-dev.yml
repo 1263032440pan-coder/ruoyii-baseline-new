@@ -1,0 +1,38 @@
+db:
+  master:
+    name: 请填写数据库名
+    username: db_admin
+    password: ${DB_PASSWORD:}
+    ip: 36.150.215.20
+    port: 13306
+
+rds:
+  ip: 请填写Redis地址
+  port: 请填写Redis端口
+  database: 请填写Redis库索引
+  password: 请填写Redis密码，无密码请留空
+
+# 文件存储系统配置。type 支持 ruoyi、eos，其他值会进入客户自定义处理预留方法。
+file-storage:
+  type: eos
+  # 若依本地文件系统访问域名。为空时使用当前请求域名
+  ruoyi-domain: http://localhost:8080
+
+# EOS 文件存储配置
+eos:
+  # EOS 对象 第一段目录。
+  profile-dir: ${spring.profiles.active}
+
+# Swagger配置
+swagger:
+  # 是否开启swagger
+  enabled: true
+  # 请求前缀
+  pathMapping: /
+  # 本地开发一键签发 Knife4j 调试 token（全自动：浏览器打开 bootstrap 接口 URL）
+  dev-token:
+    enabled: true
+
+spring:
+  flyway:
+    enabled: true

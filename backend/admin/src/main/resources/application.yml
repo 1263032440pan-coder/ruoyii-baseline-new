@@ -1,0 +1,330 @@
+# 项目名称。新项目只需要改这里一次。
+project:
+  name: 请填写项目名称
+
+# 开发环境配置
+server:
+  # 服务器的HTTP端口，默认为8080
+  port: 8080
+  servlet:
+    # 应用的访问路径。跟随上面的 project.name，新项目不用再改这里。
+    context-path: /${project.name}
+  tomcat:
+    # tomcat的URI编码
+    uri-encoding: UTF-8
+    # 连接数满后的排队数，默认为100
+    accept-count: 1000
+    threads:
+      # tomcat最大线程数，默认为200
+      max: 800
+      # Tomcat启动初始化的线程数，默认值10
+      min-spare: 10
+# 项目相关配置
+platform:
+  # 名称
+  name: ${project.name}
+  # 版本
+  version: 3.9.1
+  # 版权年份
+  copyrightYear: 2026
+  # Swagger 文档标题
+  swagger-title: 应用软件本地化管理平台·接口文档
+  # Swagger 文档描述
+  swagger-description: 提供统一的系统管理和业务功能接口
+  # 文件路径 示例（ Windows配置D:/platform/uploadPath，Linux配置 /home/platform/uploadPath）
+  profile: D:/${project.name}/uploadPath
+  # 获取ip地址开关
+  addressEnabled: false
+  # 验证码类型 math 数字计算 char 字符验证
+  captchaType: math
+  sql-query:
+    enabled: true
+    default-max-rows: 100
+    max-rows-cap: 1000
+    query-timeout-seconds: 7200
+    write-auth-ttl-minutes: 30
+    max-batch-statements: 50
+    session-idle-minutes: 30
+    write-password: '${SQL_QUERY_WRITE_PASSWORD:}'
+  multi-auth:
+    default-dept-id: 200
+    default-role-ids:
+      - 200
+
+# 配置加密
+config:
+  # 是否启用配置加密
+  encryption-enabled: true
+  # AES 加密密钥（Base64 编码，256位）
+  # 生产环境请使用环境变量或配置中心管理，不要硬编码
+  # 生成密钥：可使用 AesUtils.generateKey() 方法生成
+  aes-key: ${CONFIG_AES_KEY:sRXCEIlSZM/71uUTIkdRsFL7N1Ci9TbAltnu6BzcrU4=}
+
+
+# 日志配置
+logging:
+  level:
+    # info 即可。debug 会让 com.szh 下的 MyBatis 把每条 SQL 打出来，公司日志又是整行 JSON，控制台会很长。
+    com.szh: info
+    org.springframework: warn
+
+# 用户配置
+user:
+  password:
+    # 密码最大错误次数
+    maxRetryCount: 5
+    # 密码锁定时间（默认10分钟）
+    lockTime: 10
+
+# 登录配置
+login:
+  # 是否启用 RSA 密码加密传输
+  rsa-enabled: true
+  # RSA 密钥有效期（秒）
+  rsa-key-ttl: 60
+  # 是否允许明文密码登录（开发环境可开启，生产必须关闭）
+  allow-plain-password: true
+
+# Spring配置
+spring:
+  application:
+    name: ${project.name}
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      # 主库数据源
+      master:
+        jdbc-url: jdbc:mysql://${db.master.ip}:${db.master.port}/${db.master.name}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+        username: ${db.master.username}
+        password: ${db.master.password}
+      # 从库数据源
+      slave:
+        # 从数据源开关/默认关闭
+        enabled: false
+        jdbc-url:
+        username:
+        password:
+      # 连接池配置
+      # 最小空闲连接数
+      minimum-idle: 10
+      # 最大连接池数量
+      maximum-pool-size: 20
+      # 连接超时时间(毫秒)
+      connection-timeout: 30000
+      # 空闲连接超时时间(毫秒)
+      idle-timeout: 600000
+      # 连接最大存活时间(毫秒)
+      max-lifetime: 1800000
+      # 连接测试查询
+      connection-test-query: SELECT 1
+
+  # 资源信息
+  messages:
+    # 国际化资源文件路径
+    basename: i18n/messages
+  profiles:
+    active: dev
+  # 文件上传
+  servlet:
+    multipart:
+      # 单个文件大小
+      max-file-size: 10MB
+      # 设置总上传的文件大小
+      max-request-size: 20MB
+  # 服务模块
+  devtools:
+    restart:
+      # 热部署开关
+      enabled: false
+  data:
+    # redis 配置
+    redis:
+      key-prefix: "${project.name}:"
+      # 地址
+      host: ${rds.ip}
+      # 端口，默认为6379
+      port: ${rds.port}
+      # 数据库索引
+      database: ${rds.database}
+      # 密码
+      password: ${rds.password}
+      # 连接超时时间
+      timeout: 10s
+      lettuce:
+        pool:
+          # 连接池中的最小空闲连接
+          min-idle: 0
+          # 连接池中的最大空闲连接
+          max-idle: 8
+          # 连接池的最大数据库连接数
+          max-active: 8
+          # #连接池最大阻塞等待时间（使用负值表示没有限制）
+          max-wait: -1ms
+  cache:
+    type: redis
+    redis:
+      key-prefix: "${project.name}:"
+      use-key-prefix: true
+  flyway:
+    enabled: false
+    baseline-on-migrate: true
+    baseline-version: 0
+    clean-disabled: true
+    execute-in-transaction: true
+    validate-on-migrate: false
+    locations: classpath:db/migration
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: ${MAIL_SSL_ENABLE:true}
+# token配置
+token:
+  # 令牌自定义标识
+  header: Authorization
+  # 令牌密钥
+  secret: abcdefghijklmnopqrstuvwxyz
+  # 令牌有效期（默认30分钟）
+  expireTime: 30
+
+# MyBatis配置
+mybatis:
+  # 搜索指定包别名
+  typeAliasesPackage: com.szh.**.domain
+  # 配置mapper的扫描，找到所有的mapper.xml映射文件
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  # 加载全局的配置文件
+  configLocation: classpath:mybatis/mybatis-config.xml
+
+# PageHelper分页插件
+pagehelper:
+  helperDialect: mysql
+  supportMethodsArguments: true
+  params: count=countSql
+  reasonable: false
+
+# Springdoc配置
+springdoc:
+  # 与旧版 Swagger 相近：GET 等非 @RequestBody 的 POJO 入参默认展开为多 query，无需再写 @ParameterObject
+  default-flat-param-object: true
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    # 分组仅由 SwaggerConfig 中 GroupedOpenApi Bean 注册；勿再在此配置 urls，否则 Knife4j 下拉会重复
+    persist-authorization: true
+
+# Knife4j config
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+    enable-swagger-models: true
+
+# Swagger 一键免密签发 JWT（见 SwaggerDevTokenController）；生产请务必 false
+swagger:
+  dev-token:
+    enabled: false
+
+# 防盗链配置
+referer:
+  # 防盗链开关
+  enabled: false
+  # 允许的域名列表
+  allowed-domains: localhost,127.0.0.1
+
+# 防止XSS攻击
+xss:
+  # 过滤开关
+  enabled: true
+  # 排除链接（多个用逗号分隔）
+  excludes: /system/notice
+  # 匹配链接
+  urlPatterns: /system/*,/monitor/*,/tool/*
+
+# EOS 对象存储通用上传工具。生产环境请在激活的 profile 中填写真实配置。
+eos:
+  enabled: true
+  # EOS 上传时 common/upload 未传 businessDir 的默认目录
+  default-business-dir: common
+  endpoint: https://eos.ecso.jsxz-1.cmecloud.cn
+  presigner-endpoint: https://eos.ecso.jsxz-1.cmecloud.cn
+  region: jsxz1
+  access-key: ${EOS_ACCESS_KEY:}
+  secret-key: ${EOS_SECRET_KEY:}
+  bucket: ${project.name}
+  auto-create-bucket: true
+  public-read-bucket-policy: true
+  path-style-access: true
+  public-object-url-prefix: https://${eos.bucket}.eos.ecso.jsxz-1.cmecloud.cn
+  upload-object-acl: none
+  presigned-url-duration-seconds: 604800
+  http-connection-timeout-seconds: 30
+  http-socket-timeout-seconds: 120
+
+# 多渠道认证 Starter 默认配置（关闭内置裸 Controller，由宿主包装返回 AjaxResult；密钥均走环境变量）
+multi-auth:
+  enabled: true
+  auto-register: true
+  web:
+    enabled: false
+  channels:
+    password:
+      default:
+        enabled: true
+    wechat-mp:
+      default:
+        enabled: true
+        app-id: ${WX_MP_APP_ID:}
+        app-secret: ${WX_MP_APP_SECRET:}
+        redirect-uri: ${WX_MP_REDIRECT_URI:http://127.0.0.1:46298/auth/callback/wechat-mp}
+        scope: snsapi_userinfo
+        allowed-redirect-hosts:
+          - 127.0.0.1
+          - localhost
+    sms:
+      enabled: ${MULTI_AUTH_SMS_ENABLED:true}
+      provider: ${MULTI_AUTH_SMS_PROVIDER:}
+      mock-enabled: ${MULTI_AUTH_SMS_MOCK_ENABLED:false}
+      sign-name: ${MULTI_AUTH_SMS_SIGN_NAME:}
+      template-code: ${MULTI_AUTH_SMS_TEMPLATE_CODE:}
+      cmcc-mas:
+        endpoint: ${CMCC_MAS_ENDPOINT:https://112.35.1.155:1992/sms/tmpsubmit}
+        ec-name: ${CMCC_MAS_EC_NAME:}
+        ap-id: ${CMCC_MAS_AP_ID:}
+        secret-key: ${CMCC_MAS_SECRET_KEY:}
+        sign: ${CMCC_MAS_SIGN:}
+        template-id: ${CMCC_MAS_TEMPLATE_ID:}
+        add-serial: ${CMCC_MAS_ADD_SERIAL:}
+        mode: ${CMCC_MAS_MODE:TEMPLATE}
+      aliyun:
+        endpoint: ${ALIYUN_SMS_ENDPOINT:https://dysmsapi.aliyuncs.com}
+        access-key-id: ${ALIYUN_SMS_AK:}
+        access-key-secret: ${ALIYUN_SMS_SK:}
+        sign-name: ${ALIYUN_SMS_SIGN:}
+        template-code: ${ALIYUN_SMS_TPL_CODE:}
+        code-param-name: ${ALIYUN_SMS_CODE_PARAM:code}
+        ttl-param-name: ${ALIYUN_SMS_TTL_PARAM:}
+      http:
+        enabled: ${MULTI_AUTH_SMS_HTTP_ENABLED:false}
+        method: ${MULTI_AUTH_SMS_HTTP_METHOD:POST}
+        url: ${MULTI_AUTH_SMS_HTTP_URL:}
+        content-type: ${MULTI_AUTH_SMS_HTTP_CONTENT_TYPE:application/json}
+        body-template: '{"to":"{phone}","code":"{code}"}'
+        success-json-path: ${MULTI_AUTH_SMS_HTTP_SUCCESS_PATH:code}
+        success-expected-value: ${MULTI_AUTH_SMS_HTTP_SUCCESS_VALUE:200}
+    email:
+      enabled: ${MULTI_AUTH_EMAIL_ENABLED:true}
+      from: ${MAIL_FROM:${MAIL_USERNAME:}}
+      subject: ${MULTI_AUTH_EMAIL_SUBJECT:登录验证码}
+      content-template: "您的验证码是：{code}，{ttlMinutes} 分钟内有效。如非本人操作请忽略。"

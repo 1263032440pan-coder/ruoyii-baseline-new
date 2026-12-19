@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.szh.system.mapper.SysThirdApiLogMapper">
+
+    <insert id="insertThirdApiLog" parameterType="SysThirdApiLog">
+        insert into sys_third_api_log (provider_code, api_alias, request_url, http_method, request_headers,
+                                      request_body, response_body, http_status, status, error_msg, biz_trace,
+                                      cost_time, invoke_time)
+        values (#{providerCode}, #{apiAlias}, #{requestUrl}, #{httpMethod}, #{requestHeaders}, #{requestBody},
+                #{responseBody}, #{httpStatus}, #{status}, #{errorMsg}, #{bizTrace}, #{costTime}, sysdate())
+    </insert>
+</mapper>

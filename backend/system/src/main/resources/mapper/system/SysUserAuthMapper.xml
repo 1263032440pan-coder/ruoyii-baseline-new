@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.szh.system.mapper.SysUserAuthMapper">
+    <resultMap type="SysUserAuth" id="SysUserAuthResult">
+        <id property="authId" column="auth_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="channel" column="channel"/>
+        <result property="appKey" column="app_key"/>
+        <result property="openId" column="open_id"/>
+        <result property="unionId" column="union_id"/>
+        <result property="nickname" column="nickname"/>
+        <result property="avatar" column="avatar"/>
+        <result property="rawJson" column="raw_json"/>
+        <result property="bindTime" column="bind_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectUserAuthVo">
+        select auth_id, user_id, channel, app_key, open_id, union_id, nickname, avatar, raw_json,
+               bind_time, create_time, update_time
+        from sys_user_auth
+    </sql>
+
+    <select id="selectByChannelAndOpenId" resultMap="SysUserAuthResult">
+        <include refid="selectUserAuthVo"/>
+        where channel = #{channel}
+          and app_key = #{appKey}
+          and open_id = #{openId}
+        limit 1
+    </select>
+
+    <select id="selectByChannelAndUnionId" resultMap="SysUserAuthResult">
+        <include refid="selectUserAuthVo"/>
+        where channel = #{channel}
+          and union_id = #{unionId}
+        order by auth_id asc
+        limit 1
+    </select>
+
+    <select id="selectListByUserId" parameterType="Long" resultMap="SysUserAuthResult">
+        <include refid="selectUserAuthVo"/>
+        where user_id = #{userId}
+        order by auth_id asc
+    </select>
+
+    <select id="countByUserId" parameterType="Long" resultType="int">
+        select count(1) from sys_user_auth where user_id = #{userId}
+    </select>
+
+    <insert id="insertUserAuth" parameterType="SysUserAuth" useGeneratedKeys="true" keyProperty="authId">
+        insert into sys_user_auth (
+            user_id, channel, app_key, open_id, union_id, nickname, avatar, raw_json,
+            bind_time, create_time, update_time
+        ) values (
+            #{userId}, #{channel}, #{appKey}, #{openId}, #{unionId}, #{nickname}, #{avatar}, #{rawJson},
+            ifnull(#{bindTime}, sysdate()), sysdate(), sysdate()
+        )
+    </insert>
+
+    <update id="updateUserAuthProfile" parameterType="SysUserAuth">
+        update sys_user_auth
+        <set>
+            <if test="unionId != null and unionId != ''">union_id = #{unionId},</if>
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="rawJson != null">raw_json = #{rawJson},</if>
+            update_time = sysdate()
+        </set>
+        where auth_id = #{authId}
+    </update>
+
+    <delete id="deleteByUserIdAndChannel">
+        delete from sys_user_auth
+        where user_id = #{userId}
+          and channel = #{channel}
+          and app_key = #{appKey}
+    </delete>
+</mapper>
